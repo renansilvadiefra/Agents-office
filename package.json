@@ -1,0 +1,23 @@
+{
+  "name": "agents-office",
+  "version": "1.0.0",
+  "description": "Shared 2.5D/3D Multi-Agent Virtual Office (Three.js + Electron + WebSocket) with Cognitive RAG Orchestrator, Live CRM/Workspace Rooms, Freefall Desktop Control, and Sovereign Plan/Commit Safety Gate.",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json && node scripts/copy-assets.mjs",
+    "start": "npm run build && electron .",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "electron": "^35.0.0",
+    "jsdom": "^26.0.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  },
+  "dependencies": {
+    "@types/three": "^0.188.0",
+    "three": "^0.188.0"
+  }
+}

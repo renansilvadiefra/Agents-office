@@ -1,0 +1,68 @@
+{
+  "version": 1,
+  "environment": "homologacao",
+  "domain": "empresa.com.br",
+  "defaultOnboardingOuPath": "/Colaboradores",
+  "inactiveOuPath": "/Inativos",
+  "suspendOnOffboarding": false,
+  "globalGroupEmail": "todos@empresa.com.br",
+  "protectedAccounts": [
+    "suporte@empresa.com.br",
+    "admin@empresa.com.br"
+  ],
+  "gcp": {
+    "projectId": "seu-projeto-gcp",
+    "location": "southamerica-east1",
+    "modelId": "gemini-2.5-flash",
+    "oauthClientId": ""
+  },
+  "sheets": {
+    "invoicesContracts": {
+      "spreadsheetId": "CONFIGURE_SPREADSHEET_ID",
+      "sheetName": "Contratos_NFs",
+      "requiredColumns": ["Fornecedor", "NumeroNF", "Valor", "Vencimento", "CentroCusto"],
+      "formulaColumns": ["DiasParaVencer", "StatusCalculado"]
+    },
+    "licenses": {
+      "spreadsheetId": "CONFIGURE_SPREADSHEET_ID",
+      "sheetName": "Licencas_Ativas",
+      "requiredColumns": ["Software", "UsuarioEmail", "Setor", "DataAtribuicao", "ChaveOuTipo"],
+      "formulaColumns": ["SaldoRestante"]
+    },
+    "offboardingAudit": {
+      "spreadsheetId": "CONFIGURE_SPREADSHEET_ID",
+      "sheetName": "Auditoria_Desligamentos",
+      "requiredColumns": ["DataHora", "TraceId", "EmailInativado", "OuOrigem", "OuDestino", "Operador"],
+      "formulaColumns": []
+    }
+  },
+  "routineHubUrl": "http://127.0.0.1:3847",
+  "infraServer": {
+    "enabled": false,
+    "baseUrl": "",
+    "dispatchPath": "/api/v1/agents/dispatch",
+    "healthPath": "/health",
+    "authScheme": "Bearer",
+    "authHeaderName": "Authorization",
+    "stationId": "ti-infra-estacao",
+    "timeoutMs": 15000,
+    "forwardChatToServer": true
+  },
+  "officeHub": {
+    "enabled": true,
+    "wsUrl": "ws://127.0.0.1:4800",
+    "memberId": "analista.ti",
+    "displayName": "Analista TI (DiefraHero)",
+    "role": "infra",
+    "defaultZone": "desk",
+    "respondToMentions": true
+  },
+  "widget": {
+    "assistantName": "DiefraHero",
+    "avatarPreset": "bot",
+    "accentColor": "#F59E0B",
+    "hotkey": "Alt+Space",
+    "freefallMode": "drive",
+    "voiceRepliesEnabled": false
+  }
+}

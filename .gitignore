@@ -1,0 +1,22 @@
+node_modules/
+dist/
+coverage/
+*.log
+.DS_Store
+
+# Secrets, local vaults & runtime state (NEVER commit)
+.env
+.env.*
+!.env.example
+*.dpapi*
+*.db
+*.db-*
+*.sqlite*
+*.pem
+*.key
+credentials*.json
+token*.json
+.appdata/
+.localappdata/
+config/config.v1.json
+office-server/data/
