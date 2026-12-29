@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title></title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-root" class="expanded">
+    <!-- Modo Compacto: Herói 3D de Aventura em Pé Direto na Área de Trabalho (100% Transparente) -->
+    <div id="compact-pet" class="compact-pet hidden" title="Arraste pela plaquinha · Clique em ⚔️ para atacar/magia · Duplo clique para abrir">
+      <div class="rpg-overhead-tag">
+        <span id="compact-state-dot" class="compact-state-dot"></span>
+        <span id="compact-nametag">DiefraHero</span>
+      </div>
+      <div id="compact-3d-stage" class="compact-3d-stage"></div>
+      <div class="compact-pet-actions">
+        <button id="btn-expand-pet" class="pet-expand-pill" type="button">Chat</button>
+      </div>
+    </div>
+
+    <!-- Modo Expandido: Painel Estilizado RPG de Aventura + Palco 3D -->
+    <div id="drawer-shell" class="drawer-shell">
+      <header class="pet-header">
+        <div class="pet-header-drag">
+          <div id="header-avatar-slot" class="header-3d-dock" title="Clique no herói para comemorar!"></div>
+          <div class="header-meta">
+            <div class="header-title-row">
+              <span id="assistant-name" class="assistant-name">DiefraHero</span>
+              <span id="hero-class-badge" class="class-badge">CAVALEIRO</span>
+              <span id="env-badge" class="env-badge">HOMOLOG</span>
+            </div>
+            <div class="status-row">
+              <span id="status-dot" class="status-dot"></span>
+              <span id="status-pill" class="status-pill">Em Guarda · Pronto</span>
+            </div>
+          </div>
+        </div>
+        <nav class="header-controls" aria-label="Navegação principal">
+          <button id="btn-open-crm" class="icon-btn" type="button" title="Abrir Painel CRM (E-mail & Fluig)"></button>
+          <button id="btn-tab-chat" class="icon-btn active" type="button" title="Chat, Tela & Automação"></button>
+          <button id="btn-tab-office" class="icon-btn office-nav-btn" type="button" title="Escritório Virtual TI Infra (Ao Vivo)">
+            <span id="btn-tab-office-icon"></span>
+            <span id="office-online-pip" class="office-pip hidden"></span>
+          </button>
+          <button id="btn-tab-customize" class="icon-btn" type="button" title="Salão de Heróis 3D (Trocar Classe, Armas e Armadura)"></button>
+          <button id="btn-tab-server" class="icon-btn" type="button" title="Servidor Central TI Infra"></button>
+          <button id="btn-tab-history" class="icon-btn" type="button" title="Diário de Auditoria"></button>
+          <button id="btn-collapse" class="icon-btn" type="button" title="Deixar Herói 3D Solto na Tela"></button>
+        </nav>
+      </header>
+
+      <!-- Aba 1: Chat + Controle de Tela Freefall + Rotinas -->
+      <section id="view-chat" class="tab-view">
+        <div class="freefall-mode-bar" title="Modos Freefall de Controle de Tela">
+          <button class="mode-pill" data-mode="dry_run" type="button" title="Dry-run: simula sem clicar">Dry-run</button>
+          <button class="mode-pill" data-mode="background" type="button" title="Background: age na janela sem puxar seu mouse">Background</button>
+          <button class="mode-pill active" data-mode="drive" type="button" title="Drive: controla mouse e teclado">Drive</button>
+          <button class="mode-pill" data-mode="guide" type="button" title="Guide: aponta onde clicar">Guide</button>
+          <button id="btn-stop-freefall" class="btn-stop-now" type="button" title="Parada Imediata (Esc)"></button>
+        </div>
+
+        <div class="quick-skills">
+          <button class="chip-btn" data-prompt="rolar para baixo" type="button">Rolar Tela</button>
+          <button class="chip-btn" data-prompt="Onde clico na minha tela atual?" type="button">Onde Clico?</button>
+          <button class="chip-btn" data-prompt="abrir bloco de notas e digitar Rotina TI Diefra OK" type="button">Notepad</button>
+          <button class="chip-btn" data-prompt="Listar chamados do Fluig" type="button">Fluig</button>
+          <button class="chip-btn" data-prompt="Ver e-mails e pendências do CRM" type="button">E-mails/CRM</button>
+          <button class="chip-btn" data-prompt="Listar pastas nos Drives Compartilhados" type="button">Drives</button>
+          <button class="chip-btn" data-prompt="Quais NFs vencem este mês?" type="button">NFs & Contratos</button>
+          <button class="chip-btn" data-prompt="Consultar licenças de software ativas" type="button">Licenças</button>
+          <button class="chip-btn" data-prompt="Inativar a conta de joao.exemplo@empresa.com.br" type="button">Offboarding</button>
+          <button class="chip-btn" data-prompt="Criar usuário Carlos Mendes carlos.mendes@empresa.com.br" type="button">Onboarding</button>
+        </div>
+
+        <div id="messages-list" class="messages-list"></div>
+
+        <!-- Barra de Pré-visualização de Captura Volátil -->
+        <div id="vision-preview-bar" class="vision-preview-bar hidden">
+          <img id="vision-thumb" class="vision-thumb" alt="Prévia da captura" />
+          <div class="vision-meta">
+            <div id="vision-source" class="vision-source"></div>
+            <div class="vision-note">Memória RAM volátil · descartada após o envio</div>
+          </div>
+          <button id="btn-discard-vision" class="btn-small-cancel" type="button">Descartar</button>
+        </div>
+
+        <footer class="chat-composer">
+          <div class="vision-toolbar">
+            <button id="btn-ptt-voice" class="tool-btn" type="button" title="Falar comando por voz (PT-BR)"></button>
+            <button id="btn-toggle-tts" class="tool-btn" type="button" title="Ativar/desativar respostas faladas offline"></button>
+            <button id="btn-capture-screen" class="tool-btn" type="button" title="Capturar janela ativa"></button>
+            <button id="btn-capture-clip" class="tool-btn" type="button" title="Analisar recorte Win+Shift+S"></button>
+            <span id="server-route-indicator" class="route-chip">Modo Local</span>
+          </div>
+          <form id="chat-form" class="composer-row">
+            <input
+              id="chat-input"
+              type="text"
+              autocomplete="off"
+              placeholder="Fale ou digite um comando..."
+            />
+            <button id="btn-send" class="btn-send" type="submit" title="Enviar"></button>
+          </form>
+        </footer>
+      </section>
+
+      <!-- Aba 1B: ESCRITÓRIO VIRTUAL ISOMÉTRICO 3D · TI INFRA -->
+      <section id="view-office" class="tab-view hidden">
+        <div class="office-topbar">
+          <div class="office-conn-info">
+            <span id="office-conn-dot" class="status-dot"></span>
+            <span id="office-conn-label" class="office-conn-label">Conectando ao Office Hub...</span>
+          </div>
+          <div class="office-top-actions">
+            <span id="office-count-badge" class="office-count-badge">0 online</span>
+            <button id="btn-toggle-office-accounts" class="tool-btn" type="button" title="Transparência de Contas Fluig &amp; Google">Contas</button>
+            <button id="btn-office-reset-cam" class="tool-btn" type="button" title="Centralizar câmera isométrica">Câmera</button>
+            <button id="btn-office-wide" class="tool-btn active-toggle" type="button" title="Alternar visão panorâmica do escritório">Panorâmico</button>
+            <button id="btn-toggle-office-cfg" class="tool-btn" type="button">Ajustes</button>
+          </div>
+        </div>
+
+        <!-- Gaveta recolhível de conexão com o container Proxmox -->
+        <div id="office-cfg-drawer" class="office-cfg-drawer hidden">
+          <div class="two-col">
+            <label class="field-label">
+              WebSocket (Container)
+              <input id="inp-office-ws" type="text" placeholder="ws://servidor-office-hub:4800" />
+            </label>
+            <label class="field-label">
+              Token da Sala (DPAPI)
+              <input id="inp-office-token" type="password" autocomplete="off" placeholder="Token da sala (salvo no DPAPI)" />
+            </label>
+          </div>
+          <div class="two-col">
+            <label class="field-label">
+              Seu Nome na Sala
+              <input id="inp-office-name" type="text" maxlength="40" placeholder="Analista TI (DiefraHero)" />
+            </label>
+            <label class="field-label">
+              Cargo / Perfil
+              <select id="sel-office-role" class="styled-select">
+                <option value="infra">Analista Infra</option>
+                <option value="gerente">Gerente TI</option>
+                <option value="suporte">Analista Suporte</option>
+                <option value="estagiario">Estagiário</option>
+              </select>
+            </label>
+          </div>
+          <div class="two-col">
+            <label class="toggle-mini">
+              <span>Conectar Automaticamente</span>
+              <input id="chk-office-enabled" type="checkbox" class="accent-check" checked />
+            </label>
+            <label class="toggle-mini">
+              <span>Responder @menções</span>
+              <input id="chk-office-mentions" type="checkbox" class="accent-check" checked />
+            </label>
+          </div>
+          <button id="btn-save-office-cfg" class="btn-primary-full" type="button">Salvar &amp; Reconectar Sala</button>
+        </div>
+
+        <!-- Gaveta de Transparência de Contas (Fluig & Google por Operador) -->
+        <div id="office-accounts-drawer" class="office-cfg-drawer hidden">
+          <div class="row-between">
+            <strong class="pane-title">Transparência de Contas na Sala Compartilhada</strong>
+            <span class="office-chat-hint">Cada colega autentica sua própria conta</span>
+          </div>
+          <div class="two-col">
+            <div class="acct-box">
+              <div class="row-between">
+                <span class="acct-box-title">Conta Fluig (CRM)</span>
+                <span id="my-fluig-acct-pill" class="dpapi-pill">Verificando...</span>
+              </div>
+              <input id="inp-fluig-auth-user" type="text" autocomplete="username" placeholder="Seu usuário Fluig (ex: nome.sobrenome)" />
+              <input id="inp-fluig-auth-pass" type="password" autocomplete="current-password" placeholder="Sua senha Fluig" />
+              <button id="btn-auth-fluig-now" class="btn-secondary-full" type="button">Autenticar Meu Fluig</button>
+            </div>
+            <div class="acct-box">
+              <div class="row-between">
+                <span class="acct-box-title">Conta Google Workspace</span>
+                <span id="my-google-acct-pill" class="dpapi-pill">Verificando...</span>
+              </div>
+              <div id="my-google-acct-desc" class="toggle-desc">
+                Sincroniza Gmail, Google Chat, Drives e Planilhas com sua identidade @empresa.com.br.
+              </div>
+              <button id="btn-sync-google-now" class="btn-secondary-full" type="button">Sincronizar Minha Conta Google</button>
+              <button id="btn-open-crm-auth" class="tool-btn" type="button" style="justify-content:center;">Abrir Painel CRM Completo</button>
+            </div>
+          </div>
+          <div id="office-acct-feedback" class="toggle-desc"></div>
+        </div>
+
+        <!-- Barra rápida dos 8 Ambientes Isométricos (incluindo Sala Fluig CRM & Sala Google) -->
+        <div class="office-zone-bar">
+          <span class="office-zone-lbl">Ambiente:</span>
+          <button class="zone-pill zone-fluig" data-subzone="fluig" type="button">Sala Fluig CRM</button>
+          <button class="zone-pill zone-google" data-subzone="google" type="button">Sala Google</button>
+          <button class="zone-pill active" data-subzone="bancada" type="button">Bancadas TI</button>
+          <button class="zone-pill" data-subzone="warroom" type="button">War Room</button>
+          <button class="zone-pill" data-subzone="noc" type="button">Central NOC</button>
+          <button class="zone-pill" data-subzone="proxmox" type="button">Data Center</button>
+          <button class="zone-pill" data-subzone="lab" type="button">Lab Hardware</button>
+          <button class="zone-pill" data-subzone="lounge" type="button">Café</button>
+        </div>
+
+        <!-- Palco Isométrico 3D + Coluna Lateral de Equipe & Chat -->
+        <div class="office-split-layout">
+          <div class="office-diorama-wrap">
+            <div id="office-3d-stage" class="office-3d-stage"></div>
+            <div class="office-diorama-hint">
+              Arraste para girar · Scroll para zoom · Clique em qualquer ambiente para caminhar até lá
+            </div>
+          </div>
+
+          <div class="office-side-panel">
+            <div class="office-chat-header">
+              <span>Agentes na Rede</span>
+              <span class="office-chat-hint">Clique para <code>@mencionar</code></span>
+            </div>
+            <div id="office-roster-list" class="office-roster-list"></div>
+            <div id="office-offline-strip" class="office-offline-strip hidden"></div>
+
+            <div class="office-chat-header">
+              <span>Conversa da Sala TI</span>
+              <span class="office-chat-hint">Máx 280 chars</span>
+            </div>
+            <div id="office-chat-list" class="office-chat-list"></div>
+          </div>
+        </div>
+
+        <footer class="chat-composer">
+          <form id="office-chat-form" class="composer-row">
+            <input
+              id="office-chat-input"
+              type="text"
+              maxlength="280"
+              autocomplete="off"
+              placeholder="Mensagem na sala TI ou @colega..."
+            />
+            <button id="btn-office-ping" class="tool-btn" type="button" title="Enviar alerta Ping na sala">Ping</button>
+            <button id="btn-office-send" class="btn-send" type="submit" title="Enviar na sala"></button>
+          </form>
+        </footer>
+      </section>
+
+      <!-- Aba 2: SALÃO DE HERÓIS 3D (RPG de Aventura: Classes, Armas, Escudos, Capas e Animações Reais) -->
+      <section id="view-customize" class="tab-view hidden">
+        <div class="section-pane">
+          <div class="hero-sanctum">
+            <div class="sanctum-top-bar">
+              <span class="sanctum-hint">Arraste o herói para girar 360°</span>
+              <div class="emote-bar">
+                <button class="emote-btn" data-action="attack" type="button">Ação</button>
+                <button class="emote-btn" data-action="cheer" type="button">Vitória</button>
+                <button class="emote-btn" data-action="jump" type="button">Pular</button>
+                <button class="emote-btn" data-action="run" type="button">Correr</button>
+                <button class="emote-btn" data-action="sit" type="button">Sentar</button>
+              </div>
+            </div>
+            <div id="wardrobe-3d-stage" class="wardrobe-3d-stage"></div>
+          </div>
+
+          <!-- Escolha da Classe 3D Real -->
+          <div class="field-label">Escolha a Classe do Herói 3D</div>
+          <div class="class-grid">
+            <button class="hero-class-btn selected" data-hero="knight" type="button">Cavaleiro</button>
+            <button class="hero-class-btn" data-hero="mage" type="button">Mago Arcano</button>
+            <button class="hero-class-btn" data-hero="rogue" type="button">Explorador</button>
+            <button class="hero-class-btn" data-hero="barbarian" type="button">Bárbaro</button>
+            <button class="hero-class-btn" data-hero="guardian_tech" type="button">Guardião Tech</button>
+          </div>
+
+          <div class="two-col">
+            <label class="field-label">
+              Arma Principal
+              <select id="sel-hero-weapon" class="styled-select">
+                <option value="signature">Arma Clássica (Espada / Cajado / Besta)</option>
+                <option value="heavy">Arma Pesada 2M (Espadão / Varinha / Besta 2M)</option>
+                <option value="alt">Especial (Duas Espadas / Adagas / Caneca)</option>
+                <option value="unarmed">Desarmado</option>
+              </select>
+            </label>
+            <label class="field-label">
+              Escudo / Mão Secundária
+              <select id="sel-hero-offhand" class="styled-select">
+                <option value="signature">Padrão (Escudo Real / Grimório Aberto)</option>
+                <option value="heavy">Pesado (Escudo Espinhos / Grimório Fechado)</option>
+                <option value="none">Mão Livre</option>
+              </select>
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label class="toggle-mini">
+              <span>Elmo / Chapéu Visível</span>
+              <input id="chk-hero-headgear" type="checkbox" class="accent-check" checked />
+            </label>
+            <label class="toggle-mini">
+              <span>Capa de Aventureiro</span>
+              <input id="chk-hero-cape" type="checkbox" class="accent-check" checked />
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label class="field-label">
+              Tintura de Armadura / Manto
+              <div class="color-row" id="swatches-tint">
+                <button class="color-swatch selected" data-val="original" style="background:linear-gradient(135deg,#f59e0b 50%,#3b82f6 50%)" title="Pintura Original do Herói" type="button"></button>
+                <button class="color-swatch" data-val="#F59E0B" style="background:#F59E0B" title="Ouro Solar" type="button"></button>
+                <button class="color-swatch" data-val="#10B981" style="background:#10B981" title="Esmeralda da Floresta" type="button"></button>
+                <button class="color-swatch" data-val="#EF4444" style="background:#EF4444" title="Carmesim Dragão" type="button"></button>
+                <button class="color-swatch" data-val="#38BDF8" style="background:#38BDF8" title="Gelo Arcano" type="button"></button>
+                <button class="color-swatch" data-val="#8B5CF6" style="background:#8B5CF6" title="Místico Sombrio" type="button"></button>
+              </div>
+            </label>
+            <label class="field-label">
+              Aura Mágica nos Pés
+              <div class="color-row" id="swatches-aura">
+                <button class="color-swatch" data-val="none" style="background:#1e293b" title="Sem Aura" type="button"></button>
+                <button class="color-swatch selected" data-val="#38BDF8" style="background:#38BDF8" title="Runa de Gelo/Arcana" type="button"></button>
+                <button class="color-swatch" data-val="#F59E0B" style="background:#F59E0B" title="Runa Dourada" type="button"></button>
+                <button class="color-swatch" data-val="#BAD405" style="background:#BAD405" title="Runa Esmeralda/Diefra" type="button"></button>
+                <button class="color-swatch" data-val="#A855F7" style="background:#A855F7" title="Runa Mística" type="button"></button>
+              </div>
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label class="field-label">
+              Nome do Companheiro
+              <input id="inp-pet-name" type="text" maxlength="24" />
+            </label>
+            <label class="field-label">
+              Cor de Destaque do Painel
+              <div class="color-row">
+                <button class="color-swatch ui-accent-swatch" data-color="#F59E0B" style="background:#F59E0B" type="button"></button>
+                <button class="color-swatch ui-accent-swatch" data-color="#38BDF8" style="background:#38BDF8" type="button"></button>
+                <button class="color-swatch ui-accent-swatch" data-color="#10B981" style="background:#10B981" type="button"></button>
+                <button class="color-swatch ui-accent-swatch" data-color="#BAD405" style="background:#BAD405" type="button"></button>
+                <button class="color-swatch ui-accent-swatch" data-color="#A855F7" style="background:#A855F7" type="button"></button>
+              </div>
+            </label>
+          </div>
+
+          <button id="btn-save-profile" class="btn-primary-full" type="button">Equipar & Salvar Herói 3D</button>
+
+          <div class="divider-line"></div>
+          <strong class="pane-title">Notas por Aplicativo (Freefall)</strong>
+          <label class="field-label">
+            Formato <code>App: instrução</code>
+            <textarea id="inp-app-notes" class="app-notes-area" rows="2" placeholder="Fluig: Conferir protocolo antes de assumir"></textarea>
+          </label>
+          <button id="btn-save-app-notes" class="btn-secondary-full" type="button">Salvar Notas por App</button>
+        </div>
+      </section>
+
+      <!-- Aba 3: Servidor Central de Agentes TI Infra & Cérebro Gemini -->
+      <section id="view-server" class="tab-view hidden">
+        <div class="section-pane">
+          <strong class="pane-title">Cérebro IA · Gemini 2.5 Flash (Econômico)</strong>
+          <label class="field-label">
+            <span class="row-between">
+              <span>Chave Google AI Studio (GEMINI_API_KEY)</span>
+              <span id="gemini-key-pill" class="dpapi-pill">Sem chave salva</span>
+            </span>
+            <div class="composer-row">
+              <input id="inp-gemini-key" type="password" autocomplete="off" placeholder="Cole sua AIza... para conversa livre com Gemini Flash" />
+              <button id="btn-save-gemini-key" class="btn-secondary-full" type="button">Salvar</button>
+            </div>
+          </label>
+
+          <div class="divider-line"></div>
+
+          <div class="pane-header">
+            <div>
+              <strong class="pane-title">Servidor Central · Agentes TI Infra</strong>
+              <div class="pane-subtitle">Conexão HTTP/REST com token protegido no Windows DPAPI</div>
+            </div>
+            <span id="srv-health-badge" class="srv-badge">Desativado</span>
+          </div>
+
+          <label class="toggle-card">
+            <div>
+              <strong>Roteamento Centralizado Ativo</strong>
+              <div class="toggle-desc">Encaminha solicitações ao servidor próprio da TI Infra mantendo o Safety Gate local</div>
+            </div>
+            <input id="chk-srv-enabled" type="checkbox" class="accent-check" />
+          </label>
+
+          <label class="field-label">
+            URL Base do Servidor
+            <input id="inp-srv-url" type="text" placeholder="https://agentes-ti.empresa.com.br ou http://10.0.0.50:8000" />
+          </label>
+
+          <div class="two-col">
+            <label class="field-label">
+              Rota de Despacho (POST)
+              <input id="inp-srv-dispatch" type="text" placeholder="/api/v1/agents/dispatch" />
+            </label>
+            <label class="field-label">
+              Rota de Healthcheck (GET)
+              <input id="inp-srv-health" type="text" placeholder="/health" />
+            </label>
+          </div>
+
+          <div class="two-col">
+            <label class="field-label">
+              Esquema de Autenticação
+              <select id="sel-srv-scheme" class="styled-select">
+                <option value="Bearer">Bearer Token</option>
+                <option value="ApiKey">API Key Header</option>
+              </select>
+            </label>
+            <label class="field-label">
+              Header HTTP
+              <input id="inp-srv-header" type="text" placeholder="Authorization" />
+            </label>
+          </div>
+
+          <label class="field-label">
+            <span class="row-between">
+              <span>Token / Chave Secreta do Servidor</span>
+              <span id="dpapi-token-pill" class="dpapi-pill">Sem token salvo</span>
+            </span>
+            <input id="inp-srv-token" type="password" autocomplete="off" placeholder="Cole aqui para criptografar no Windows DPAPI..." />
+          </label>
+
+          <div class="two-col">
+            <label class="field-label">
+              ID desta Estação
+              <input id="inp-srv-station" type="text" placeholder="ti-infra-estacao-01" />
+            </label>
+            <label class="field-label">
+              Timeout (ms)
+              <input id="inp-srv-timeout" type="number" min="2000" max="60000" step="1000" />
+            </label>
+          </div>
+
+          <div id="srv-ping-result" class="srv-ping-box hidden"></div>
+
+          <div class="two-col">
+            <button id="btn-test-server" class="btn-secondary-full" type="button">Testar Conexão (Ping)</button>
+            <button id="btn-save-server" class="btn-primary-full" type="button">Salvar Configuração</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aba 4: Gaveta de Auditoria (ActionJournal) -->
+      <section id="view-history" class="tab-view hidden">
+        <div class="section-pane">
+          <div class="pane-header">
+            <strong class="pane-title">Diário de Auditoria Local (state.db)</strong>
+            <button id="btn-refresh-history" class="tool-btn" type="button">Atualizar</button>
+          </div>
+          <div id="auth-bar" class="auth-bar"></div>
+          <div id="diagnostics-list" class="diagnostics-list"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+  <script src="./renderer.js"></script>
+</body>
+</html>

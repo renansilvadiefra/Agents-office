@@ -1,0 +1,76 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.target-marker {
+  position: fixed;
+  left: 36px;
+  top: 44px;
+  transform: translate(-50%, -50%);
+}
+
+.ring-pulse {
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+  border: 2.5px solid var(--cue-color, #38bdf8);
+  animation: pulseExpand 1.05s ease-out infinite;
+}
+
+.ring-core {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: var(--cue-color, #38bdf8);
+  border: 2px solid #091720;
+  box-shadow: 0 0 12px var(--cue-color, #38bdf8);
+}
+
+.target-label {
+  position: absolute;
+  left: 32px;
+  top: -11px;
+  max-width: 240px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: rgba(9, 23, 32, 0.94);
+  color: #f4f7f9;
+  border: 1px solid var(--cue-color, #38bdf8);
+  border-radius: 8px;
+  padding: 4px 9px;
+  font-size: 11px;
+  font-weight: 600;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+}
+
+@keyframes pulseExpand {
+  0% {
+    transform: scale(0.55);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.4);
+    opacity: 0;
+  }
+}
