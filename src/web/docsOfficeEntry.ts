@@ -5,8 +5,8 @@ let myHeroClass: AdventureHeroClass = 'guardian_tech';
 let myArmorTint = '#EF4444';
 let mySubZone: OfficeSubZone = 'fluig';
 let myMood = 'working';
-let myActivity = 'Sala Fluig: classificando chamado #36560';
-let myBubble = 'Classificando #36560 automaticamente';
+let myActivity = 'Sala Fluig: classificando chamado #10420';
+let myBubble = 'Classificando #10420 automaticamente';
 
 let peerSubZone: OfficeSubZone = 'warroom';
 let peerMood = 'working';
@@ -20,12 +20,38 @@ let supBubble = '';
 
 let fluigCounts = { toClassify: 1, inAttendance: 2, paused: 3, googlePending: 1 };
 
+function initThemeToggle(): void {
+  const root = document.documentElement;
+  const btn = document.getElementById('btn-theme-toggle');
+  const lbl = document.getElementById('theme-toggle-label');
+
+  const syncLabel = () => {
+    const cur = root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+    if (lbl) {
+      lbl.textContent = cur === 'dark' ? 'Modo Claro' : 'Modo Escuro';
+    }
+  };
+
+  syncLabel();
+
+  btn?.addEventListener('click', () => {
+    const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try {
+      localStorage.setItem('agents-office-theme', next);
+    } catch {
+      // Ignore storage restrictions
+    }
+    syncLabel();
+  });
+}
+
 function buildLiveMembers(): OfficeMemberDto[] {
   const now = Date.now();
   return [
     {
       id: 'analista.01',
-      displayName: 'Agente Principal',
+      displayName: 'Bot Simulado 01',
       role: 'infra',
       zone: 'desk',
       mood: myMood,
@@ -45,8 +71,8 @@ function buildLiveMembers(): OfficeMemberDto[] {
         armorTint: myArmorTint,
         auraColor: '#F59E0B',
         accounts: {
-          fluig: { authenticated: true, user: 'analista.01' },
-          google: { authenticated: true, email: 'analista.01@empresa' }
+          fluig: { authenticated: true, user: 'bot.infra01' },
+          google: { authenticated: true, email: 'bot.infra01@simulado' }
         },
         crmSummary: {
           fluigToClassify: fluigCounts.toClassify,
@@ -58,7 +84,7 @@ function buildLiveMembers(): OfficeMemberDto[] {
     },
     {
       id: 'analista.02',
-      displayName: 'Colega Infra',
+      displayName: 'Bot Simulado 02',
       role: 'infra',
       zone: 'warroom',
       mood: peerMood,
@@ -72,8 +98,8 @@ function buildLiveMembers(): OfficeMemberDto[] {
         shape: 'rpg-alchemist',
         color: '#9b51e0',
         accounts: {
-          fluig: { authenticated: true, user: 'analista.02' },
-          google: { authenticated: true, email: 'analista.02@empresa' }
+          fluig: { authenticated: true, user: 'bot.infra02' },
+          google: { authenticated: true, email: 'bot.infra02@simulado' }
         },
         crmSummary: {
           fluigToClassify: fluigCounts.toClassify,
@@ -85,7 +111,7 @@ function buildLiveMembers(): OfficeMemberDto[] {
     },
     {
       id: 'suporte.03',
-      displayName: 'Agente Suporte',
+      displayName: 'Bot Simulado 03',
       role: 'suporte',
       zone: 'desk',
       mood: supMood,
@@ -105,8 +131,8 @@ function buildLiveMembers(): OfficeMemberDto[] {
         armorTint: '#10B981',
         auraColor: '#10B981',
         accounts: {
-          fluig: { authenticated: true, user: 'suporte.03' },
-          google: { authenticated: true, email: 'suporte.03@empresa' }
+          fluig: { authenticated: true, user: 'bot.sup03' },
+          google: { authenticated: true, email: 'bot.sup03@simulado' }
         },
         crmSummary: {
           fluigToClassify: fluigCounts.toClassify,
@@ -120,13 +146,15 @@ function buildLiveMembers(): OfficeMemberDto[] {
 }
 
 function bootWebOffice(): void {
+  initThemeToggle();
+
   const stageEl = document.getElementById('web-office-3d-stage');
   const statusEl = document.getElementById('live-telemetry-line');
   if (!stageEl) return;
 
   const setStatus = (badge: string, detail: string) => {
     if (!statusEl) return;
-    statusEl.innerHTML = `<span class="tele-badge">${badge}</span> <span>${detail}</span>`;
+    statusEl.innerHTML = `<span class="tele-badge">${badge}</span><span>${detail}</span>`;
   };
 
   const syncZonePills = () => {
@@ -151,10 +179,10 @@ function bootWebOffice(): void {
       myMood = subZone === 'lounge' ? 'idle' : 'working';
       const label = OFFICE_STATIONS[subZone]?.label || subZone;
       myActivity = `Atuando em ${label}`;
-      myBubble = `Caminhando para ${label}`;
+      myBubble = `Indo para ${label}`;
       syncZonePills();
       viewport.syncMembers(buildLiveMembers(), 'analista.01');
-      setStatus('WebSocket presence:update', `Agente deslocado para <strong>${label}</strong> (${subZone})`);
+      setStatus('presence:update', `Bot deslocado para <strong>${label}</strong> (${subZone}).`);
     },
     onClickMember: (member) => {
       const chatInp = document.getElementById('demo-chat-input') as HTMLInputElement | null;
@@ -172,7 +200,6 @@ function bootWebOffice(): void {
 
   pushSync();
 
-  // Room buttons
   document.querySelectorAll<HTMLButtonElement>('[data-zone]').forEach((btn) => {
     btn.addEventListener('click', () => {
       stopAutoTour();
@@ -183,20 +210,18 @@ function bootWebOffice(): void {
       myActivity = `Operando em ${label}`;
       myBubble = `Na ${label}`;
       pushSync();
-      setStatus('Navegação 3D', `Você moveu o herói 3D para <strong>${label}</strong>.`);
+      setStatus('sala', `Bot movido para <strong>${label}</strong>.`);
     });
   });
 
-  // Hero Class switcher
   const clsSel = document.getElementById('sel-demo-hero') as HTMLSelectElement | null;
   clsSel?.addEventListener('change', () => {
     myHeroClass = (clsSel.value as AdventureHeroClass) || 'guardian_tech';
-    myBubble = 'Classe 3D atualizada!';
+    myBubble = 'Classe 3D atualizada';
     pushSync();
-    setStatus('Salão de Heróis 3D', `Modelo GLB trocado ao vivo para <strong>${clsSel.options[clsSel.selectedIndex].text}</strong>.`);
+    setStatus('modelo 3d', `Classe alterada para <strong>${clsSel.options[clsSel.selectedIndex].text}</strong>.`);
   });
 
-  // Armor Tint swatches
   document.querySelectorAll<HTMLButtonElement>('[data-tint]').forEach((sw) => {
     sw.addEventListener('click', () => {
       document.querySelectorAll('[data-tint]').forEach((b) => b.classList.remove('active'));
@@ -206,12 +231,10 @@ function bootWebOffice(): void {
     });
   });
 
-  // Reset camera
   document.getElementById('btn-demo-reset-cam')?.addEventListener('click', () => {
     viewport.resetCamera();
   });
 
-  // Live bubble chat form
   const chatForm = document.getElementById('demo-chat-form') as HTMLFormElement | null;
   const chatInput = document.getElementById('demo-chat-input') as HTMLInputElement | null;
   chatForm?.addEventListener('submit', (ev) => {
@@ -220,14 +243,13 @@ function bootWebOffice(): void {
     if (!txt) return;
     if (chatInput) chatInput.value = '';
     myBubble = txt;
-    if (txt.startsWith('@analista.02') || txt.toLowerCase().includes('@colega')) {
-      peerBubble = '[Auto] Online na War Room · Cluster OK!';
+    if (txt.startsWith('@analista.02') || txt.toLowerCase().includes('@bot')) {
+      peerBubble = '[Simulado] Online na War Room · Cluster OK';
     }
     pushSync();
-    setStatus('office:chat', `Balão transmitido na sala: "${txt}"`);
+    setStatus('office:chat', `Mensagem simulada transmitida: "${txt}"`);
   });
 
-  // Automated Scenarios
   let scenarioTimer: ReturnType<typeof setTimeout> | null = null;
   let autoTourTimer: ReturnType<typeof setInterval> | null = null;
 
@@ -257,44 +279,44 @@ function bootWebOffice(): void {
       fluigCounts = { toClassify: 2, inAttendance: 1, paused: 3, googlePending: 1 };
       mySubZone = 'fluig';
       myMood = 'working';
-      myActivity = 'Sala Fluig: classificando chamado #36560';
-      myBubble = 'Classificando #36560 -> Etapa 58';
+      myActivity = 'Sala Fluig: classificando chamado #10420';
+      myBubble = 'Classificando #10420 automaticamente';
       peerBubble = '';
       pushSync();
       setStatus(
-        'Watcher Fluig CRM → Sala Fluig',
-        'Ao classificar um chamado, o boneco caminha até a <strong>Sala Fluig CRM</strong>, senta na cadeira e atualiza a TV 75" do Kanban ao vivo.'
+        'fluig crm',
+        'Bot caminha até a <strong>Sala Fluig CRM</strong>, senta na estação e atualiza o Kanban 75" ao vivo.'
       );
       scenarioTimer = setTimeout(() => {
         fluigCounts = { toClassify: 1, inAttendance: 2, paused: 3, googlePending: 1 };
         myMood = 'idle';
-        myBubble = 'Chamado #36560 em atendimento ✓';
+        myBubble = 'Chamado #10420 em atendimento ✓';
         pushSync();
       }, 2800);
     } else if (id === 'chained_drives') {
       mySubZone = 'fluig';
       myMood = 'working';
-      myActivity = 'Sala Fluig: extraindo solicitante e obras (#36551)';
-      myBubble = 'Lendo chamado #36551 no Fluig...';
+      myActivity = 'Sala Fluig: lendo solicitante e pastas (#10425)';
+      myBubble = 'Extraindo dados do chamado #10425...';
       pushSync();
       setStatus(
-        'Orquestrador Cognitivo (Passo 1/2)',
-        'Lê o protocolo #36551 na <strong>Sala Fluig</strong> e guarda na memória o e-mail do solicitante + códigos das obras.'
+        'encadeamento 1/2',
+        'Lê o protocolo na <strong>Sala Fluig</strong> e retém na memória o solicitante e a lista de pastas.'
       );
       scenarioTimer = setTimeout(() => {
         mySubZone = 'google';
         myMood = 'alert';
-        myActivity = 'Safety Gate (Sala Google): aprovar lote de Drives';
-        myBubble = 'Safety Gate SHA-256: aprovar ACL?';
+        myActivity = 'Safety Gate (Sala Google): aprovar lote ACL';
+        myBubble = 'Plan/Commit SHA-256 aguardando aprovação';
         pushSync();
         setStatus(
-          'Encadeamento → Sala Google (Passo 2/2)',
-          'Caminha automaticamente para a <strong>Sala Google</strong> e gera o cartão <code>Plan / Commit</code> assinado com SHA-256.'
+          'encadeamento 2/2',
+          'Desloca-se para a <strong>Sala Google</strong> e exige confirmação local antes de aplicar permissões.'
         );
         scenarioTimer = setTimeout(() => {
           myMood = 'working';
-          myBubble = 'Drives liberados com sucesso ✓';
-          myActivity = 'Sala Google: lote ACL concluído';
+          myBubble = 'Permissões aplicadas ✓';
+          myActivity = 'Sala Google: lote concluído';
           pushSync();
         }, 2800);
       }, 3000);
@@ -302,58 +324,58 @@ function bootWebOffice(): void {
       fluigCounts.googlePending = 3;
       mySubZone = 'google';
       myMood = 'working';
-      myActivity = 'Sala Google: respondendo notificação Gmail / Chat';
-      myBubble = 'Nova msg no Google Chat! Elaborando resposta...';
+      myActivity = 'Sala Google: respondendo Gmail / Google Chat';
+      myBubble = 'Tratando notificação no Google Chat...';
       supSubZone = 'google';
       supBubble = 'Sincronizando agenda';
       pushSync();
       setStatus(
-        'Auto-Watcher Gmail & Chat → Sala Google',
-        'Ao receber ou enviar notificação no Gmail/Google Chat, o boneco vai para a <strong>Sala Google</strong> sob a barra de 4 cores.'
+        'google workspace',
+        'Notificações de Gmail e Chat levam o bot para a <strong>Sala Google</strong> na sessão autenticada.'
       );
       scenarioTimer = setTimeout(() => {
         fluigCounts.googlePending = 1;
         myMood = 'idle';
-        myBubble = 'Resposta enviada na conta autenticada ✓';
+        myBubble = 'Notificação respondida ✓';
         pushSync();
       }, 3000);
     } else if (id === 'peer_mention') {
       peerSubZone = 'warroom';
       peerMood = 'working';
-      peerBubble = '@analista.01 liberar pasta Obra-02';
+      peerBubble = '@analista.01 liberar pasta Projeto-02';
       mySubZone = 'google';
       myMood = 'alert';
-      myActivity = 'Pedido de @Colega aguardando aprovação local';
-      myBubble = 'Cartão Plan/Commit aberto na minha tela!';
+      myActivity = 'Pedido de @Bot02 aguardando aprovação local';
+      myBubble = 'Cartão Plan/Commit aberto localmente';
       pushSync();
       setStatus(
-        'Cooperação @menção + Soberania Local',
-        'O colega pediu uma ação na sala: o controle de tela remoto é bloqueado e a mutação abre um cartão local exigindo sua aprovação.'
+        '@menção soberana',
+        'Pedidos de mutação entre agentes nunca executam sozinhos: abrem aprovação local na estação de destino.'
       );
     } else if (id === 'freefall_rag') {
       mySubZone = 'warroom';
       myMood = 'working';
-      myActivity = 'Operando controle de tela Freefall + RAG AppNotes';
+      myActivity = 'Controle de tela Freefall + RAG AppNotes';
       myBubble = 'Modo Guide/Drive + Notas RAG ativas';
       peerSubZone = 'proxmox';
-      peerActivity = 'Inspecionando containers Proxmox';
-      peerBubble = 'Cluster saudável ✓';
+      peerActivity = 'Verificando containers no Data Center';
+      peerBubble = 'Nodes saudáveis ✓';
       pushSync();
       setStatus(
-        'Freefall + RAG Contextual por Aplicativo',
-        'Captura em RAM volátil (zero disco), injeta notas RAG do aplicativo em foco e mantém parada imediata na tecla <code>Esc</code>.'
+        'freefall + rag',
+        'Leitura de tela em RAM volátil com injeção de notas RAG por janela e parada imediata em Esc.'
       );
     } else if (id === 'coffee_break') {
       mySubZone = 'lounge';
       myMood = 'idle';
       myActivity = 'No Café & Convivência · Disponível';
-      myBubble = 'Pausa pro café ☕';
+      myBubble = 'Pausa para o café ☕';
       supSubZone = 'lounge';
-      supBubble = 'Bora um espresso!';
+      supBubble = 'Disponível na convivência';
       pushSync();
       setStatus(
-        'Timeout Automático de Ociosidade (4 min)',
-        'Após 4 minutos em <code>idle</code> sem pendências de Safety Gate, os agentes caminham para o <strong>Café & Convivência</strong>.'
+        'ociosidade (4 min)',
+        'Após 4 minutos sem tarefas nem pendências de Safety Gate, os bots caminham até o <strong>Café</strong>.'
       );
     }
   };
@@ -365,7 +387,6 @@ function bootWebOffice(): void {
     });
   });
 
-  // Auto-Tour loop across scenarios so visitors immediately see the 3D office alive!
   const tourOrder = [
     'fluig_classify',
     'chained_drives',

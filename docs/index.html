@@ -1,189 +1,238 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Agents Office 3D — Escritório Virtual Interativo de Agentes</title>
+  <title>Agents Office — Escritório 3D &amp; Especificações</title>
   <meta
     name="description"
-    content="Experimente ao vivo no navegador o Escritório 3D de Agentes em Three.js: salas exclusivas Fluig CRM & Google Workspace com TVs 75', heróis 3D configuráveis e simulação comportamental."
+    content="Escritório virtual 2.5D/3D multi-agente em Three.js, Electron e WebSocket com especificações comportamentais do sistema."
   />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('agents-office-theme');
+        if (saved === 'light' || saved === 'dark') {
+          document.documentElement.setAttribute('data-theme', saved);
+        }
+      } catch (e) {}
+    })();
+  </script>
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-dot"></span>
-        <strong>Agents Office 3D</strong>
-        <span class="brand-tag">Three.js WebGL Ao Vivo</span>
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="site-title">
+        <strong>Agents Office</strong>
+        <span class="site-sub">Diefra · TI Infra</span>
       </div>
-      <nav class="topnav">
-        <a href="#escritorio-3d">Escritório 3D</a>
-        <a href="#explicativo">Como Funciona</a>
+
+      <nav class="site-nav">
+        <a href="#modelo-3d">Modelo 3D</a>
+        <a href="#especificacoes">Especificações</a>
         <a
-          class="btn-repo"
           href="https://github.com/renansilvadiefra/Agents-office"
           target="_blank"
           rel="noopener noreferrer"
         >
           GitHub ↗
         </a>
+        <button id="btn-theme-toggle" class="theme-toggle" type="button" aria-label="Alternar modo claro e escuro">
+          <span id="theme-toggle-label">Light</span>
+        </button>
       </nav>
     </div>
   </header>
 
-  <main>
-    <!-- CONTAINER PRINCIPAL NO TOPO: O PRÓPRIO ESCRITÓRIO 3D EM THREE.JS! -->
-    <section id="escritorio-3d" class="hero-office-section">
-      <div class="container">
-        <div class="office-shell-card">
-          <!-- Barra Superior de Customização & Controles da Cena 3D -->
-          <div class="office-shell-topbar">
-            <div class="shell-live-title">
-              <span class="live-green"></span>
-              <strong>Escritório Compartilhado 2.5D/3D</strong>
-              <span class="online-pill">3 agentes na sala</span>
+  <main class="container">
+    <!-- BREVE DESCRIÇÃO DO PROJETO -->
+    <section class="intro-section">
+      <h1>Agents Office</h1>
+      <p class="intro-desc">
+        Ambiente corporativo 2.5D/3D compartilhado em tempo real (Three.js, Electron e WebSocket) onde cada integrante opera
+        seu próprio agente autônomo de desktop, acompanha visualmente em qual frente cada bot está atuando e executa rotinas
+        de TI com memória contextual (RAG), controle de tela assistido e aprovação soberana <code>Plan / Commit</code>.
+      </p>
+    </section>
+
+    <!-- CONTAINER DO ESCRITÓRIO 3D COM BOTÕES INTERATIVOS (BONS BOTS SIMULADOS) -->
+    <section id="modelo-3d" class="viewer-section">
+      <div class="viewer-frame">
+        <!-- Controles Superiores: Herói, Cor, Câmera e Salas -->
+        <div class="viewer-bar viewer-bar-top">
+          <div class="ctrl-cluster">
+            <label class="ctrl-select-wrap">
+              <span>Classe</span>
+              <select id="sel-demo-hero">
+                <option value="guardian_tech" selected>Guardião Tech</option>
+                <option value="knight">Cavaleiro</option>
+                <option value="mage">Mago Arcano</option>
+                <option value="rogue">Explorador</option>
+                <option value="barbarian">Bárbaro</option>
+              </select>
+            </label>
+
+            <div class="swatch-row" title="Cor do modelo 3D">
+              <button class="tint-dot active" data-tint="#EF4444" style="background:#EF4444" type="button" aria-label="Vermelho"></button>
+              <button class="tint-dot" data-tint="#F59E0B" style="background:#F59E0B" type="button" aria-label="Âmbar"></button>
+              <button class="tint-dot" data-tint="#0EA5E9" style="background:#0EA5E9" type="button" aria-label="Azul"></button>
+              <button class="tint-dot" data-tint="#10B981" style="background:#10B981" type="button" aria-label="Verde"></button>
+              <button class="tint-dot" data-tint="original" style="background:linear-gradient(135deg,#e4e4e7 50%,#71717a 50%)" type="button" aria-label="Original"></button>
             </div>
 
-            <div class="shell-controls">
-              <label class="ctrl-inline">
-                <span>Seu Herói 3D:</span>
-                <select id="sel-demo-hero">
-                  <option value="guardian_tech" selected>Guardião Tech</option>
-                  <option value="knight">Cavaleiro</option>
-                  <option value="mage">Mago Arcano</option>
-                  <option value="rogue">Explorador</option>
-                  <option value="barbarian">Bárbaro</option>
-                </select>
-              </label>
-
-              <div class="swatch-group" title="Cor da Armadura / Pintura 3D">
-                <button class="tint-dot active" data-tint="#EF4444" style="background:#EF4444" type="button"></button>
-                <button class="tint-dot" data-tint="#F59E0B" style="background:#F59E0B" type="button"></button>
-                <button class="tint-dot" data-tint="#0EA5E9" style="background:#0EA5E9" type="button"></button>
-                <button class="tint-dot" data-tint="#10B981" style="background:#10B981" type="button"></button>
-                <button class="tint-dot" data-tint="original" style="background:linear-gradient(135deg,#f59e0b 50%,#3b82f6 50%)" type="button"></button>
-              </div>
-
-              <button id="btn-demo-reset-cam" class="ctrl-btn" type="button">Centralizar Câmera</button>
-            </div>
+            <button id="btn-demo-reset-cam" class="min-btn" type="button">Centralizar</button>
           </div>
 
-          <!-- Barra das 8 Salas 3D (Clique para caminhar até lá!) -->
-          <div class="office-rooms-bar">
-            <span class="bar-lbl">Ir para sala:</span>
-            <button class="room-pill active" data-zone="fluig" type="button">Sala Fluig CRM</button>
-            <button class="room-pill" data-zone="google" type="button">Sala Google</button>
-            <button class="room-pill" data-zone="bancada" type="button">Bancadas TI</button>
-            <button class="room-pill" data-zone="warroom" type="button">War Room</button>
-            <button class="room-pill" data-zone="noc" type="button">Central NOC</button>
-            <button class="room-pill" data-zone="proxmox" type="button">Data Center</button>
-            <button class="room-pill" data-zone="lab" type="button">Lab Hardware</button>
-            <button class="room-pill" data-zone="lounge" type="button">Café</button>
+          <div class="rooms-row">
+            <button class="min-btn active" data-zone="fluig" type="button">Sala Fluig</button>
+            <button class="min-btn" data-zone="google" type="button">Sala Google</button>
+            <button class="min-btn" data-zone="bancada" type="button">Bancadas TI</button>
+            <button class="min-btn" data-zone="warroom" type="button">War Room</button>
+            <button class="min-btn" data-zone="noc" type="button">NOC</button>
+            <button class="min-btn" data-zone="proxmox" type="button">Data Center</button>
+            <button class="min-btn" data-zone="lab" type="button">Lab</button>
+            <button class="min-btn" data-zone="lounge" type="button">Café</button>
+          </div>
+        </div>
+
+        <!-- Palco WebGL Three.js (Bots Simulados) -->
+        <div class="webgl-viewport-wrap">
+          <div id="web-office-3d-stage" class="web-office-3d-stage"></div>
+          <div class="viewport-caption">
+            Simulação interativa (3 bots) · Arraste para girar · Scroll para zoom · Clique nas salas ou agentes
+          </div>
+        </div>
+
+        <!-- Controles Inferiores: Simulação de Comportamentos e Balão -->
+        <div class="viewer-bar viewer-bar-bottom">
+          <div class="sim-row">
+            <button id="btn-auto-tour" class="min-btn active" type="button">Auto-Tour</button>
+            <button class="min-btn active" data-sim="fluig_classify" type="button">Classificar Fluig</button>
+            <button class="min-btn" data-sim="chained_drives" type="button">Fluig → Drives</button>
+            <button class="min-btn" data-sim="google_notify" type="button">Gmail / Chat</button>
+            <button class="min-btn" data-sim="peer_mention" type="button">@menção</button>
+            <button class="min-btn" data-sim="freefall_rag" type="button">Freefall + RAG</button>
+            <button class="min-btn" data-sim="coffee_break" type="button">Pausa Café</button>
+
+            <form id="demo-chat-form" class="chat-inline">
+              <input
+                id="demo-chat-input"
+                type="text"
+                maxlength="80"
+                placeholder="Falar no balão ou @analista.02..."
+              />
+              <button class="min-btn" type="submit">Enviar</button>
+            </form>
           </div>
 
-          <!-- PALCO WEBGL THREE.JS REAL (Mesmo Motor IsometricOffice3dViewport do App!) -->
-          <div class="webgl-viewport-wrap">
-            <div id="web-office-3d-stage" class="web-office-3d-stage"></div>
-            <div class="viewport-floating-hint">
-              Arraste para girar 360° · Scroll para dar zoom nas TVs 75" · Clique em qualquer tapete ou boneco 3D
-            </div>
-          </div>
-
-          <!-- Barra Inferior de Simulação de Comportamento + Chat de Balão -->
-          <div class="office-sim-footer">
-            <div class="sim-triggers-row">
-              <button id="btn-auto-tour" class="sim-chip tour-btn active" type="button">Auto-Tour Ativo</button>
-              <button class="sim-chip active" data-sim="fluig_classify" type="button">Classificar Fluig</button>
-              <button class="sim-chip" data-sim="chained_drives" type="button">Fluig #36551 → Drives</button>
-              <button class="sim-chip" data-sim="google_notify" type="button">Notificação Gmail/Chat</button>
-              <button class="sim-chip" data-sim="peer_mention" type="button">@menção de Colega</button>
-              <button class="sim-chip" data-sim="freefall_rag" type="button">Freefall + RAG</button>
-              <button class="sim-chip" data-sim="coffee_break" type="button">Pausa Café</button>
-
-              <form id="demo-chat-form" class="mini-chat-form">
-                <input
-                  id="demo-chat-input"
-                  type="text"
-                  maxlength="90"
-                  placeholder="Falar no balão 3D ou @colega..."
-                />
-                <button type="submit">Falar</button>
-              </form>
-            </div>
-
-            <div id="live-telemetry-line" class="live-telemetry-line">
-              <span class="tele-badge">Three.js WebGL</span>
-              <span>Carregando modelos 3D e salas interativas...</span>
-            </div>
+          <div id="live-telemetry-line" class="status-trace">
+            Inicializando cena Three.js e modelos 3D simulados...
           </div>
         </div>
       </div>
     </section>
 
-    <!-- EXPLICATIVO CONCISO ABAIXO DO CONTAINER 3D -->
-    <section id="explicativo" class="explain-section">
-      <div class="container">
-        <div class="explain-header">
-          <div class="eyebrow">COMO O PROGRAMA FUNCIONA POR BAIXO DO 3D</div>
-          <h2>Arquitetura Comportamental do Agents Office</h2>
-          <p>
-            O escritório 3D acima é o mesmo motor Three.js que roda no aplicativo desktop (Electron). Cada ação executada pelo
-            agente no computador reflete instantaneamente na sala compartilhada da equipe.
-          </p>
-        </div>
-
-        <div class="explain-grid">
-          <article class="exp-card">
-            <div class="exp-num">01 · SALAS FLUIG &amp; GOOGLE AO VIVO</div>
-            <h3>Roteamento Espacial Automático</h3>
-            <p>
-              Ao classificar/assumir um chamado no Fluig, o boneco caminha sozinho para a <strong>Sala Fluig CRM</strong> e senta
-              diante da TV 75" do Kanban. Ao responder e-mail/Google Chat ou liberar pastas no Drive, ele caminha para a
-              <strong>Sala Google</strong>, mantendo transparência pública de qual conta está autenticada em cada estação.
-            </p>
-          </article>
-
-          <article class="exp-card">
-            <div class="exp-num">02 · CÉREBRO COGNITIVO &amp; RAG</div>
-            <h3>Encadeamento Multi-Skill e Memória</h3>
-            <p>
-              O <code>OrchestratorRouter</code> mantém memória de trabalho entre turnos, encadeia missões compostas (ex.: lê o
-              protocolo no Fluig, extrai o e-mail do solicitante + dezenas de códigos de obras e já monta o lote de permissões no
-              Drive) e injeta notas <strong>RAG por aplicativo</strong> (<code>appNotes</code>).
-            </p>
-          </article>
-
-          <article class="exp-card">
-            <div class="exp-num">03 · REDE WEBSOCKET &amp; @MENÇÕES</div>
-            <h3>Cooperação Soberana entre Agentes</h3>
-            <p>
-              Conectados ao container <code>agy-office-hub</code> (WebSocket <code>:4800</code>), colegas podem pedir tarefas via
-              <code>@menção</code> no chat da sala. Consultas respondem na hora; já mutações nunca rodam sozinhas — elas abrem um
-              cartão local na tela do dono do PC aguardando aprovação.
-            </p>
-          </article>
-
-          <article class="exp-card">
-            <div class="exp-num">04 · FREEFALL, SAFETY GATE &amp; DPAPI</div>
-            <h3>Controle de Tela Seguro (Plan / Commit)</h3>
-            <p>
-              Opera a área de trabalho em 4 modos (<code>Dry-run</code>, <code>Guide</code>, <code>Background</code> e
-              <code>Drive</code> com parada imediata em <code>Esc</code>). Deleções sem permissão são bloqueadas, commits exigem
-              hash <code>SHA-256</code> em <code>SQLite</code> e segredos ficam cifrados no <strong>Windows DPAPI</strong>.
-            </p>
-          </article>
-        </div>
+    <!-- ESPECIFICAÇÕES ORDENADAS DO COMPORTAMENTO DO PROGRAMA -->
+    <section id="especificacoes" class="specs-section">
+      <div class="specs-heading">
+        <h2>Especificações de Comportamento</h2>
+        <p>Funcionamento interno, roteamento espacial, memória cognitiva e garantias de segurança do sistema.</p>
       </div>
+
+      <ol class="specs-list">
+        <li class="spec-item">
+          <div class="spec-index">01</div>
+          <div class="spec-body">
+            <h3>Presença Desktop &amp; Arquitetura Dual-Window</h3>
+            <p>
+              No Windows, o assistente opera em duas janelas coordenadas para evitar artefatos nativos do DWM: uma
+              <code>petWindow</code> fixa e 100% transparente (onde o herói 3D permanece de pé sobre a área de trabalho, movido
+              apenas por <code>setPosition</code>) e uma <code>mainWindow</code> acelerada por GPU que alterna entre o chat
+              operacional e a visão panorâmica do escritório compartilhado.
+            </p>
+          </div>
+        </li>
+
+        <li class="spec-item">
+          <div class="spec-index">02</div>
+          <div class="spec-body">
+            <h3>Roteamento Espacial Automático (Sala Fluig CRM &amp; Sala Google)</h3>
+            <p>
+              Cada ação real executada no computador desloca o boneco automaticamente para o setor correspondente. Ao classificar,
+              assumir ou sincronizar um chamado, o agente caminha até a <strong>Sala Fluig CRM</strong>, senta na estação e
+              atualiza a TV de 75" com os contadores do Kanban (<em>Para Classificar</em>, <em>Em Atendimento</em> e
+              <em>Pausados</em>). Ao tratar notificações de Gmail/Google Chat, liberar pastas em Shared Drives ou atualizar
+              planilhas, desloca-se para a <strong>Sala Google</strong>.
+            </p>
+          </div>
+        </li>
+
+        <li class="spec-item">
+          <div class="spec-index">03</div>
+          <div class="spec-body">
+            <h3>Orquestrador Cognitivo, Encadeamento Multi-Skill &amp; Memória RAG</h3>
+            <p>
+              O <code>OrchestratorRouter</code> mantém memória de trabalho entre turnos para resolver parâmetros pendentes sem
+              perder o contexto da conversa. Em solicitações compostas, encadeia múltiplas habilidades em sequência — por exemplo,
+              inspeciona um protocolo no Fluig, extrai o e-mail do solicitante e os códigos de pastas descritos no chamado e
+              constrói imediatamente o plano em lote de permissões no Google Drive — além de injetar notas contextuais
+              <strong>RAG por aplicativo</strong> (<code>appNotes</code>) conforme a janela ativa.
+            </p>
+          </div>
+        </li>
+
+        <li class="spec-item">
+          <div class="spec-index">04</div>
+          <div class="spec-body">
+            <h3>Rede Multi-Agente WebSocket, Cooperação <code>@menção</code> &amp; Transparência de Contas</h3>
+            <p>
+              As estações conectam-se ao servidor leve <code>agy-office-hub</code> (WebSocket <code>:4800</code> em container
+              Docker), sincronizando posição, atividade, classe/tintura do boneco 3D e o identificador público das sessões
+              autenticadas (usuário Fluig e e-mail Google de cada operador, sem trafegar tokens ou senhas). Ao receber
+              <code>@agente &lt;pedido&gt;</code> na sala, consultas respondem na hora e mutações geram um cartão local aguardando
+              aprovação do dono da estação.
+            </p>
+          </div>
+        </li>
+
+        <li class="spec-item">
+          <div class="spec-index">05</div>
+          <div class="spec-body">
+            <h3>Ciclo de Vida Autônomo &amp; Posturas Contextuais 3D</h3>
+            <p>
+              O motor renderiza os modelos <code>.glb</code> configurados por cada usuário (<em>Guardião Tech</em>,
+              <em>Cavaleiro</em>, <em>Mago Arcano</em>, <em>Explorador</em> e <em>Bárbaro</em>), aplicando posturas base por
+              ambiente (digitação contínua em cadeiras, apresentação em quadro, inspeção de racks ou bancada de hardware),
+              micro-animações esporádicas a cada 8–18 segundos e caminhada automática para o <strong>Café</strong> após 4 minutos
+              em ociosidade.
+            </p>
+          </div>
+        </li>
+
+        <li class="spec-item">
+          <div class="spec-index">06</div>
+          <div class="spec-body">
+            <h3>Motor de Tela Freefall, Safety Gate (<code>Plan / Commit</code>) &amp; Cofre DPAPI</h3>
+            <p>
+              A automação visual de tela opera em quatro modos (<code>Dry-run</code>, <code>Guide</code>,
+              <code>Background</code> e <code>Drive</code> com parada imediata na tecla <code>Esc</code> e leitura de frames
+              apenas em RAM volátil). Exclusões de arquivos sem permissão e ações administrativas diretas são bloqueadas pelo
+              <code>PolicyKernel</code>: toda mutação gera um diff assinado com hash <code>SHA-256</code> em journal
+              <code>SQLite</code> antes de qualquer execução, e segredos permanecem cifrados localmente via
+              <strong>Windows DPAPI</strong>.
+            </p>
+          </div>
+        </li>
+      </ol>
     </section>
   </main>
 
-  <footer class="footer">
+  <footer class="site-footer">
     <div class="container footer-inner">
-      <span><strong>Agents Office</strong> · Three.js + Electron + WebSocket + RAG</span>
+      <span>Agents Office · Three.js · Electron · WebSocket · RAG</span>
       <a href="https://github.com/renansilvadiefra/Agents-office" target="_blank" rel="noopener noreferrer">
-        Ver Repositório no GitHub ↗
+        Repositório no GitHub ↗
       </a>
     </div>
   </footer>
