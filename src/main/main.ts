@@ -1077,23 +1077,17 @@ async function bootstrapApplication(): Promise<void> {
     ev.preventDefault();
   });
 
-  // Dedicated Fixed-Size 100% Transparent Pet Window (never resized -> zero Win32 WS_CAPTION white bar!)
+  // Dedicated Fixed-Size 100% Transparent Pet Window (no thickFrame:false so Windows 11 DWM removes the 28px caption strip, and never resized!)
   petWindow = new BrowserWindow({
     x: startX + EXPANDED_SIZE.width - COMPACT_SIZE.width,
     y: startY + EXPANDED_SIZE.height - COMPACT_SIZE.height,
     width: COMPACT_SIZE.width,
     height: COMPACT_SIZE.height,
     show: false,
-    title: '',
     frame: false,
-    thickFrame: false,
     transparent: true,
-    backgroundColor: '#00000000',
-    autoHideMenuBar: true,
     alwaysOnTop: true,
     resizable: false,
-    maximizable: false,
-    fullscreenable: false,
     hasShadow: false,
     icon: createTrayIcon(),
     webPreferences: {
