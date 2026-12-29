@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agents Office — Arquitetura & Simulador Interativo do Sistema</title>
+  <meta
+    name="description"
+    content="Documentação visual interativa e simulador comportamental do Agents Office: Escritório 2.5D/3D em Three.js, Hub WebSocket, Orquestrador Cognitivo/RAG, Freefall e Safety Gate Plan/Commit."
+  />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <strong>Agents Office</strong>
+        <span class="brand-tag">Three.js · Electron · WebSocket · RAG</span>
+      </div>
+      <nav class="topnav">
+        <a href="#simulador">Simulador ao Vivo</a>
+        <a href="#arquitetura">Fluxo &amp; Camadas</a>
+        <a href="#maquina-estados">Máquina de Estados</a>
+        <a href="#seguranca">Safety Gate &amp; DPAPI</a>
+        <a
+          class="btn-repo"
+          href="https://github.com/renansilvadiefra/Agents-office"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          GitHub Repository ↗
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section class="hero">
+      <div class="container hero-grid">
+        <div>
+          <div class="eyebrow">ARQUITETURA COMPORTAMENTAL INTERATIVA</div>
+          <h1>Como o <span class="grad-text">Agents Office</span> pensa, coopera e atua em tempo real</h1>
+          <p class="hero-lead">
+            Explore abaixo o desenho vivo do sistema: cada analista possui seu próprio agente 3D desktop conectado a um
+            <strong>Escritório Compartilhado 2.5D</strong> via WebSocket, com roteamento automático para as
+            <strong>Salas Exclusivas Fluig CRM &amp; Google Workspace</strong>, memória contextual (RAG) e trava soberana
+            <code>Plan / Commit</code>.
+          </p>
+          <div class="hero-pills">
+            <span class="pill">8 Salas 2.5D + TVs CRM 75"</span>
+            <span class="pill">Heróis 3D Configuráveis (.glb)</span>
+            <span class="pill">Transparência de Contas</span>
+            <span class="pill">Memória Multi-Turno &amp; RAG</span>
+            <span class="pill">Safety Gate SHA-256 + DPAPI</span>
+          </div>
+        </div>
+
+        <div class="window-modes-card">
+          <div class="card-kicker">ARQUITETURA DUAL-WINDOW (WINDOWS DWM)</div>
+          <div class="dual-win-diagram">
+            <div class="win-box win-pet">
+              <div class="win-badge">petWindow (184×242 fixo)</div>
+              <div class="pet-preview-pill">
+                <span class="live-green"></span>
+                <span>Guardião Tech 3D</span>
+              </div>
+              <div class="pet-robot-glyph">🤖</div>
+              <p><code>transparent: true</code> · Sem resize (<code>setPosition</code> puro) · Zero barra nativa do Windows</p>
+            </div>
+            <div class="win-arrow">⇄</div>
+            <div class="win-box win-main">
+              <div class="win-badge">mainWindow (452px ⇄ 880px)</div>
+              <div class="mini-tabs">
+                <span class="active">Escritório 3D</span>
+                <span>Chat &amp; RAG</span>
+                <span>Heróis</span>
+              </div>
+              <p>Painel nativo acelerado por GPU, modo panorâmico 2.5D, Salão de Heróis e cartões <code>Plan / Commit</code></p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SIMULADOR INTERATIVO DO ESCRITÓRIO 2.5D E PIPELINE -->
+    <section id="simulador" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">SIMULADOR DE COMPORTAMENTO EM TEMPO REAL</div>
+            <h2>Teste os Fluxos do Programa e Veja o Agente Caminhar</h2>
+          </div>
+          <p class="section-sub">
+            Selecione um cenário operacional abaixo (ou clique diretamente em qualquer uma das <strong>8 salas</strong> da planta)
+            para visualizar o caminho completo entre UI, Orquestrador Cognitivo, Servidor WebSocket e Escritório 3D.
+          </p>
+        </div>
+
+        <div class="scenario-bar" id="scenario-bar">
+          <button class="scenario-btn active" data-scenario="fluig_classify" type="button">
+            1. Classificar Chamado Fluig Automaticamente
+          </button>
+          <button class="scenario-btn" data-scenario="chained_drives" type="button">
+            2. Missão Encadeada (Fluig #36551 → Drives)
+          </button>
+          <button class="scenario-btn" data-scenario="google_notify" type="button">
+            3. Notificação Gmail / Google Chat
+          </button>
+          <button class="scenario-btn" data-scenario="peer_mention" type="button">
+            4. Cooperação @menção entre Colegas
+          </button>
+          <button class="scenario-btn" data-scenario="freefall_rag" type="button">
+            5. Controle de Tela Freefall + RAG
+          </button>
+        </div>
+
+        <div class="sim-workspace">
+          <!-- Planta Interativa 2.5D -->
+          <div class="office-canvas-card">
+            <div class="canvas-topbar">
+              <div class="conn-indicator">
+                <span class="live-green"></span>
+                <span>agy-office-hub · WebSocket (:4800) · <strong>2 agentes online</strong></span>
+              </div>
+              <span class="canvas-hint">Clique em qualquer sala para mover o agente</span>
+            </div>
+
+            <div class="isometric-stage-wrap">
+              <canvas id="office-sim-canvas" width="760" height="460"></canvas>
+            </div>
+
+            <div class="accounts-strip">
+              <div class="acct-chip ok">
+                <strong>Agente Alpha (Guardião Tech #EF4444)</strong>
+                <span>Fluig: <code>analista.01 ✓</code></span>
+                <span>Google: <code>analista.01@empresa ✓</code></span>
+              </div>
+              <div class="acct-chip peer">
+                <strong>Agente Colega (Root · Alquimista #9B51E0)</strong>
+                <span>Fluig: <code>analista.02 ✓</code></span>
+                <span>Google: <code>analista.02@empresa ✓</code></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Inspetor Sincronizado de Pipeline Interno -->
+          <div class="trace-inspector-card">
+            <div class="inspector-header">
+              <span class="eyebrow">RAIO-X DA EXECUÇÃO INTERNA</span>
+              <h3 id="sim-scenario-title">Classificação Automática no Fluig CRM</h3>
+              <p id="sim-scenario-desc"></p>
+            </div>
+
+            <div class="pipeline-steps" id="pipeline-steps"></div>
+
+            <div class="ws-payload-box">
+              <div class="ws-payload-head">
+                <span>Frame WebSocket Transmitido (Zero Segredos)</span>
+                <code id="ws-frame-type">presence:update</code>
+              </div>
+              <pre id="ws-payload-code"></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FLUXO ARQUITETURAL COMPLETO EM 6 CAMADAS -->
+    <section id="arquitetura" class="section section-alt">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">DESENHO DO SISTEMA</div>
+            <h2>Fluxo de Dados e Camadas do Programa</h2>
+          </div>
+          <p class="section-sub">
+            Como uma solicitação em linguagem natural ou evento de fundo atravessa as 6 camadas internas até atualizar o mundo 3D e executar com segurança.
+          </p>
+        </div>
+
+        <div class="flow-diagram-grid">
+          <article class="arch-node">
+            <div class="node-step">CAMADA 01</div>
+            <h3>Entrada &amp; Watcher Local</h3>
+            <p>
+              Recebe comandos por texto, ditado de voz nativo PT-BR, captura volátil de tela em RAM ou eventos automáticos do
+              <strong>Watcher CRM</strong> (novos chamados Fluig, e-mails Gmail e mensagens do Google Chat a cada 2.8s).
+            </p>
+            <div class="node-files"><code>main.ts</code> · <code>renderer.ts</code></div>
+          </article>
+
+          <article class="arch-node">
+            <div class="node-step">CAMADA 02</div>
+            <h3>Cérebro Cognitivo &amp; RAG Contextual</h3>
+            <p>
+              O <code>OrchestratorRouter</code> combina <strong>Gemini 2.5 Flash</strong> + gramática determinística local, mantém
+              <strong>memória de slots pendentes entre turnos</strong>, encadeia múltiplas skills numa mesma missão e injeta regras
+              <strong>RAG por aplicativo</strong> (<code>appNotes</code>).
+            </p>
+            <div class="node-files"><code>orchestrator.ts</code> · <code>appNotes.ts</code></div>
+          </article>
+
+          <article class="arch-node">
+            <div class="node-step">CAMADA 03</div>
+            <h3>Policy Kernel &amp; Safety Gate (SHA-256)</h3>
+            <p>
+              Toda mutação passa obrigatoriamente por duas fases: <code>planSkill()</code> gera um cartão de diff auditável assinado com
+              hash <code>SHA-256</code>; nada é alterado até o clique humano em <code>approveAndCommit()</code>, gravado em <code>SQLite</code>.
+            </p>
+            <div class="node-files"><code>policyKernel.ts</code> · <code>journal.ts</code></div>
+          </article>
+
+          <article class="arch-node">
+            <div class="node-step">CAMADA 04</div>
+            <h3>8 Skills &amp; Motor Freefall</h3>
+            <p>
+              Workers isolados para <strong>Fluig CRM</strong>, <strong>Shared Drives (Obras em lote)</strong>, <strong>Gmail/Chat</strong>,
+              <strong>NFs/Contratos</strong>, <strong>Licenças</strong>, <strong>Onboarding/Offboarding</strong> e controle de tela
+              <strong>Freefall</strong> (<code>Dry-run</code>, <code>Guide</code>, <code>Background</code> e <code>Drive</code>).
+            </p>
+            <div class="node-files"><code>src/core/skills/*</code> · <code>windowsExecutor.ts</code></div>
+          </article>
+
+          <article class="arch-node">
+            <div class="node-step">CAMADA 05</div>
+            <h3>Rede Multi-Agente WebSocket (:4800)</h3>
+            <p>
+              O <code>OfficeHubClient</code> sincroniza presença, salas, balões de chat, delegação via <code>@menção</code> e
+              <strong>transparência pública de contas</strong> (login Fluig e e-mail Google ativos) com o container Docker
+              <code>agy-office-hub</code>.
+            </p>
+            <div class="node-files"><code>officeHubClient.ts</code> · <code>office-server/server.mjs</code></div>
+          </article>
+
+          <article class="arch-node">
+            <div class="node-step">CAMADA 06</div>
+            <h3>Mundo 2.5D Three.js &amp; Heróis 3D Reais</h3>
+            <p>
+              Renderiza a empresa compartilhada com sombras suaves, atualiza ao vivo as <strong>TVs de 75"</strong> das salas Fluig e Google,
+              carrega os modelos <code>.glb</code> com armas/tinturas/auras configuradas e anima caminhada, cadeiras e gestos esporádicos.
+            </p>
+            <div class="node-files"><code>isometricOffice3d.ts</code> · <code>adventureHero3d.ts</code></div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- MÁQUINA DE ESTADOS COMPORTAMENTAL -->
+    <section id="maquina-estados" class="section">
+      <div class="container">
+        <div class="section-head">
+          <div>
+            <div class="eyebrow">CICLO DE VIDA DO AGENTE &amp; ANIMAÇÕES 3D</div>
+            <h2>Máquina de Estados e Comportamento por Sala</h2>
+          </div>
+        </div>
+
+        <div class="state-flow-banner">
+          <div class="state-pill st-idle">
+            <strong>IDLE (Em Guarda)</strong>
+            <span>Postura base da sala + gestos esporádicos (8–18s)</span>
+          </div>
+          <span class="st-arrow">→</span>
+          <div class="state-pill st-think">
+            <strong>THINKING / RAG</strong>
+            <span>Resolução de slots, leitura de tela RAM &amp; plano</span>
+          </div>
+          <span class="st-arrow">→</span>
+          <div class="state-pill st-alert">
+            <strong>SAFETY GATE (Alert)</strong>
+            <span>Postura de escudo · Aguarda aprovação humana</span>
+          </div>
+          <span class="st-arrow">→</span>
+          <div class="state-pill st-work">
+            <strong>WORKING (Em Sala)</strong>
+            <span>Caminha à Sala Fluig/Google, senta e executa</span>
+          </div>
+          <span class="st-arrow">→</span>
+          <div class="state-pill st-lounge">
+            <strong>CAFÉ (Após 4 min Idle)</strong>
+            <span>Vai para a convivência tomar café automaticamente</span>
+          </div>
+        </div>
+
+        <div class="rooms-catalog-grid">
+          <div class="room-card r-fluig">
+            <h4>Sala Exclusiva Fluig CRM</h4>
+            <p><strong>Gatilho:</strong> Classificar, assumir, inspecionar ou sincronizar chamados.</p>
+            <p><strong>Comportamento 3D:</strong> Senta na cadeira azul-petróleo diante da TV 75" do Kanban Fluig; aponta para o telão e comemora chamados resolvidos.</p>
+          </div>
+          <div class="room-card r-google">
+            <h4>Sala Exclusiva Google Workspace</h4>
+            <p><strong>Gatilho:</strong> Enviar/rascunhar Gmail, notificar Google Chat, liberar Drives, Planilhas NFs/Licenças e IAM.</p>
+            <p><strong>Comportamento 3D:</strong> Senta nas estações brancas sob a barra de 4 cores do Google olhando a TV 75" de rotinas e contas.</p>
+          </div>
+          <div class="room-card r-warroom">
+            <h4>War Room (Sala de Vidro)</h4>
+            <p><strong>Gatilho:</strong> Operações Freefall de tela, reuniões técnicas ou revisão crítica.</p>
+            <p><strong>Comportamento 3D:</strong> Senta nas poltronas executivas ao redor da mesa nogueira; levanta esporadicamente para apresentar na TV.</p>
+          </div>
+          <div class="room-card r-infra">
+            <h4>NOC · Proxmox · Lab · Café</h4>
+            <p><strong>Gatilho:</strong> Monitoramento NOC, diagnóstico de containers, bancada ESD ou pausa automática de 4 minutos.</p>
+            <p><strong>Comportamento 3D:</strong> Inspeciona racks 42U com tablet, repara notebooks na manta antiestática ou toma espresso nas banquetas.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SEGURANÇA, DPAPI E TRANSPARÊNCIA -->
+    <section id="seguranca" class="section section-alt">
+      <div class="container security-grid">
+        <div>
+          <div class="eyebrow">DEFESA EM PROFUNDIDADE</div>
+          <h2>Segurança Soberana &amp; Zero Vazamento de Credenciais</h2>
+          <ul class="sec-list">
+            <li>
+              <strong>Cofre Nativo Windows DPAPI (<code>safeStorage</code>):</strong> Chaves Gemini, refresh tokens OAuth e tokens do
+              servidor são cifrados com a chave de usuário do Windows em <code>%LOCALAPPDATA%</code> — nunca em texto puro no repositório.
+            </li>
+            <li>
+              <strong>Soberania Local contra Comandos Remotos:</strong> Uma <code>@menção</code> vinda de outro agente na sala
+              <strong>jamais</strong> pode acionar controle de mouse/teclado (Freefall) nem aprovar mutações sozinha.
+            </li>
+            <li>
+              <strong>Proibição Estrita de Exclusões sem Permissão:</strong> O <code>safetyGate.ts</code> e o <code>PolicyKernel</code>
+              bloqueiam deleções não autorizadas, alterações silenciosas no Admin Console e adulteração de parâmetros pós-preview.
+            </li>
+            <li>
+              <strong>Redator Automático de Logs (<code>redactor.ts</code>):</strong> Filtra tokens Bearer, chaves <code>AIza</code>,
+              <code>GOCSPX</code> e senhas efêmeras antes de qualquer gravação no banco de auditoria SQLite.
+            </li>
+          </ul>
+        </div>
+
+        <div class="code-shield-card">
+          <div class="ws-payload-head">
+            <span>Invariante de Commit Auditado (PolicyKernel)</span>
+            <code>SHA-256 Verified</code>
+          </div>
+          <pre><code>1. planSkill(intent)
+   └─► Calcula payloadHash = SHA256(skill + canonicalParams)
+   └─► Persiste estado PLANNED no SQLite Journal
+   └─► Exibe ActionPreviewCard com Diff Antes/Depois na UI
+
+2. approveAndCommit(traceId, userApprovedHash)
+   └─► Verifica: userApprovedHash === stored.payloadHash
+   └─► Executa passos idempotentes com ponto de retomada
+   └─► Redige credenciais e grava recibo COMPLETED</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span><strong>Agents Office</strong> · Arquitetura Multi-Agente 2.5D/3D em Three.js &amp; Electron</span>
+      <a href="https://github.com/renansilvadiefra/Agents-office" target="_blank" rel="noopener noreferrer">
+        Ver código-fonte no GitHub ↗
+      </a>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>

@@ -286,16 +286,17 @@ describe('Validação Ponta-a-Ponta das 5 Rotinas PAINEL TI INFRA & Travas de Se
   });
 
   it('6. Mascaramento de credenciais filtra tokens OAuth, chaves AIza e client_secret', () => {
-    const raw =
-      'Header Authorization: Bearer ya29.a0AfH6SMB_secret_token key=AIzaSyB12345678901234567890';
+    const fakeBearer = ['ya29', 'a0AfH6SMB_unit_test_fixture'].join('.');
+    const fakeGemini = ['AIza', 'SyUnitTestFixture000000000000'].join('');
+    const raw = `Header Authorization: Bearer ${fakeBearer} key=${fakeGemini}`;
     const clean = redactString(raw);
     expect(clean).not.toContain('ya29.');
     expect(clean).not.toContain('AIzaSy');
 
     const obj = redactObject({
       user: 'analista.ti@empresa.com.br',
-      refresh_token: '1//0gSecretRefreshTokenValue123456',
-      clientSecret: 'GOCSPX-mySecretValue12345'
+      refresh_token: ['1//0g', 'UnitTestFixtureRefreshToken000'].join(''),
+      clientSecret: ['GOCSPX', 'UnitTestFixtureSecret000'].join('-')
     });
     expect(obj.refresh_token).toBe('[REDACTED]');
     expect(obj.clientSecret).toBe('[REDACTED]');

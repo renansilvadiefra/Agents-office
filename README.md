@@ -1,5 +1,7 @@
 # Agents Office — Rede de Agentes 3D & Escritório Virtual Compartilhado
 
+> **Site Interativo & Simulador do Sistema (GitHub Pages):** https://renansilvadiefra.github.io/Agents-office/
+>
 > **Ambiente corporativo 2.5D/3D em tempo real (Three.js + Electron + WebSocket)** onde cada integrante da equipe opera seu próprio agente autônomo personalizável, visualiza o que cada agente está executando ao vivo, colabora por `@menções` e automatiza rotinas críticas com **memória contextual (RAG)**, **controle de tela assistido (Freefall)** e **Safety Gate soberano (`Plan / Commit`)**.
 
 ---
