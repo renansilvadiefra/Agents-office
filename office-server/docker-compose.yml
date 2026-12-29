@@ -1,0 +1,13 @@
+services:
+  agy-office-hub:
+    build: .
+    container_name: agy-office-hub
+    ports:
+      - "4800:4800"
+    environment:
+      - PORT=4800
+      - OFFICE_TOKEN=${OFFICE_TOKEN:-defina-no-arquivo-env}
+      - DATA_DIR=/data
+    volumes:
+      - ./data:/data
+    restart: unless-stopped

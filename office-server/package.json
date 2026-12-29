@@ -1,0 +1,13 @@
+{
+  "name": "agy-office-hub",
+  "version": "1.0.0",
+  "description": "Lightweight WebSocket hub for the AGY Dot 2.5D Virtual TI Infra Office",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node server.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  }
+}
