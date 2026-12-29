@@ -126,8 +126,3 @@ npm.cmd test
 npm.cmd start
 ```
 
----
-
-## Segurança & Privacidade
-- Nunca comite arquivos `.env`, `*.dpapi*`, bancos `*.db` ou `config/config.v1.json`.
-- Todas as credenciais permanecem restritas ao cofre criptográfico do usuário local no Windows (`%LOCALAPPDATA%` / `%APPDATA%`).
